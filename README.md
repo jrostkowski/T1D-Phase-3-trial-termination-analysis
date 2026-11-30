@@ -69,7 +69,7 @@ About 1 in 11 trials that enrolled patients was stopped early. Including trials 
 - **Phase 2/3 trials:** kept, since they include a Phase 3 component.
 - **Termination metrics:** Metric 1 excludes withdrawn trials, which never enrolled patients. Metric 2 counts terminated + withdrawn. Both use only trials with a known outcome as the denominator.
 - **Unknown status:** outcomes cannot be determined, so results are reported as a range (all unknowns completed vs. all failed).
-- **Stop-reason categorization:** the 38 terminated or withdrawn trials were categorized into 7 categories by Claude (an AI model) using a written labeling guide (`labeling_guide.md`; labels in `data/labels/stop_reasons_gold.csv`). Where `why_stopped` referred to the detailed description, that text was used.
+- **Stop-reason categorization:** the 38 terminated or withdrawn trials were categorized into 7 categories by Claude (an AI model) using a written labeling guide (`labeling_guide.md`; labels in `data/labels/stop_reasons_ai.csv`). Where `why_stopped` referred to the detailed description, that text was used.
 - **Inhaled-insulin identification:** brief summaries and detailed descriptions were searched for "inhal" and product names (Exubera, AERx, Technosphere, Afrezza).
 
 ## Limitations
