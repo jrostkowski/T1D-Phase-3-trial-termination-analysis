@@ -2,6 +2,8 @@
 
 An analysis of 355 Phase 3 type 1 diabetes (T1D) trials from ClinicalTrials.gov: how often trials stop early, and why.
 
+**Summary:** About 1 in 11 Phase 3 T1D trials that enrolled patients was stopped early. The most common reason was a business decision, not safety or efficacy. More than half of inhaled insulin trials were stopped.
+
 ## Data
 
 - Source: ClinicalTrials.gov API v2, snapshot pulled 2026-10-24.
@@ -11,19 +13,6 @@ An analysis of 355 Phase 3 type 1 diabetes (T1D) trials from ClinicalTrials.gov:
 
 ## Findings
 
-### Industry vs. non-industry sponsors
-
-| Sponsor | Terminated after enrollment | Didn't finish as planned |
-|---|---|---|
-| Industry (203 trials) | 10.3% (19 of 185) | 13.1% (25 of 191) |
-| Non-industry (152 trials) | 7.5% (8 of 106) | 11.7% (13 of 111) |
-
-- Industry trials terminated somewhat more often, but the difference is small relative to the sample sizes.
-- Every business-driven stop was industry-sponsored. Most non-industry stops gave no clear reason.
-- The higher industry rate appears to reflect commercial decisions rather than more frequent treatment failure.
-
-![Termination rate by sponsor](figures/termination_rates_by_sponsor.png)
-
 ### Termination rates
 
 | Metric | Known outcomes | Range with unknowns |
@@ -32,6 +21,19 @@ An analysis of 355 Phase 3 type 1 diabetes (T1D) trials from ClinicalTrials.gov:
 | Didn't finish as planned (terminated + withdrawn) | 12.6% (38 of 302) | 11.9% – 17.5% |
 
 About 1 in 11 trials that enrolled patients was stopped early. Including trials withdrawn before enrollment, about 1 in 8 did not finish as planned.
+
+### Industry vs. non-industry sponsors
+
+| Sponsor | Terminated after enrollment | Didn't finish as planned |
+|---|---|---|
+| Industry (203 trials) | 10.3% (19 of 185) | 13.1% (25 of 191) |
+| Non-industry (152 trials) | 7.5% (8 of 106) | 11.7% (13 of 111) |
+
+- Industry trials terminated somewhat more often, but the difference is not statistically significant (Fisher's exact test: p = 0.53 for terminated after enrollment, p = 0.86 for didn't finish as planned).
+- Every business-driven stop was industry-sponsored. Most non-industry stops gave no clear reason.
+- The higher industry rate appears to reflect commercial decisions rather than more frequent treatment failure.
+
+![Termination rate by sponsor](figures/termination_rates_by_sponsor.png)
 
 ### Why trials stopped (n = 38)
 
@@ -67,7 +69,7 @@ About 1 in 11 trials that enrolled patients was stopped early. Including trials 
 - **Phase 2/3 trials:** kept, since they include a Phase 3 component.
 - **Termination metrics:** Metric 1 excludes withdrawn trials, which never enrolled patients. Metric 2 counts terminated + withdrawn. Both use only trials with a known outcome as the denominator.
 - **Unknown status:** outcomes cannot be determined, so results are reported as a range (all unknowns completed vs. all failed).
-- **Stop-reason categorization:** the 38 terminated or withdrawn trials were hand-coded into 7 categories using a written labeling guide (`labeling_guide.md`; labels in `data/labels/stop_reasons_gold.csv`). Where `why_stopped` referred to the detailed description, that text was used.
+- **Stop-reason categorization:** the 38 terminated or withdrawn trials were categorized into 7 categories by Claude (an AI model) using a written labeling guide (`labeling_guide.md`; labels in `data/labels/stop_reasons_gold.csv`). Where `why_stopped` referred to the detailed description, that text was used.
 - **Inhaled-insulin identification:** brief summaries and detailed descriptions were searched for "inhal" and product names (Exubera, AERx, Technosphere, Afrezza).
 
 ## Limitations
@@ -77,7 +79,6 @@ About 1 in 11 trials that enrolled patients was stopped early. Including trials 
 - The API's condition search matches keywords beyond the conditions field, returning unrelated trials (e.g., melanoma immunotherapy). Relevance was determined by text-matching, which may misclassify some trials.
 - Unknown-status trials were last updated a median of ~2 years earlier than completed trials, consistent with abandoned records; their true outcomes are unknown.
 - Small sample: 38 stopped trials, so category percentages are sensitive to individual trials.
-- Stop reasons were coded by a single reviewer.
 - Inhaled-insulin terminations are not independent: a few corporate decisions stopped many trials at once.
 - Results reflect a single snapshot (2026-10-24); the registry changes daily.
 
@@ -86,7 +87,6 @@ About 1 in 11 trials that enrolled patients was stopped early. Including trials 
 - Results posting: what share of completed trials posted results, by sponsor type.
 - Trends over time: trial starts and termination rates by decade.
 - Enrollment: trial size for completed vs. terminated trials.
-- Automate stop-reason classification (keyword rules or an LLM with human review) and validate it against the hand-coded labels, to support a larger dataset covering all trial phases.
 
 ## Project structure
 
@@ -95,4 +95,14 @@ About 1 in 11 trials that enrolled patients was stopped early. Including trials 
 - `03_analysis.ipynb`: calculates termination rates, stop-reason breakdowns, and the inhaled-insulin analysis.
 - `data/raw/`: raw JSON snapshots.
 - `labeling_guide.md`: definitions and rules for categorizing stop reasons.
-- `data/labels/`: hand-coded stop reasons.
+- `data/labels/`: AI-coded stop reasons.
+
+## How to run
+
+1. Install dependencies: `pip install -r requirements.txt`
+2. Run the notebooks in order: `01_pull.ipynb`, then `02_flatten.ipynb`, then `03_analysis.ipynb`.
+3. `01_pull.ipynb` pulls a fresh snapshot, so results may differ slightly from the 2026-10-24 snapshot used here. To reproduce these exact numbers, point `02_flatten.ipynb` at the 2026-10-24 file in `data/raw/`.
+
+---
+
+Jadon Rostkowski, M.S. Data Analytics student, Penn State Smeal. Self-directed project.
